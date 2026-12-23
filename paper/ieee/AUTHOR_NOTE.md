@@ -7,8 +7,9 @@
   for Scientific Data BOM; André reuse figure stated as ~41% baseline;
   Fraunhofer 31% is commissioned study with Interzero, not peer-reviewed.
 - STILL TO CONFIRM BY AUTHOR:
-  1. Second author listed only as "Karthik" in old paper — full name,
-     department, email needed. Author order/affiliation/emails for all.
+  1. Second author "Karthik" confirmed by author 23 Dec 2026 as his
+     complete full name — keep as Karthik. Department/emails for all
+     authors still needed.
   2. Guide (Sangeetha T S) approval before submitting.
   3. Rewrite in your own words; disclose AI assistance per venue rules.
      No tool can guarantee "0% AI" detection.
@@ -22,7 +23,7 @@
   8. Department and author emails still needed (affiliation in paper:
      Manipal Institute of Technology, Manipal Academy of Higher
      Education, Manipal, India — verified institution name; department
-     not invented). Second author full publication name still needed.
+     not invented).
 - Reviewer fixes 23 Dec 2026: scenario-study framing, scoring matrix
   + score-uncertainty, composition/reproducibility tables, licence
   conflict (README CC0 vs LICENSE MIT) stated, RAM counts sum 992,

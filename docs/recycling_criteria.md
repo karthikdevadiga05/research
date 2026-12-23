@@ -33,7 +33,7 @@ explicit judgement, sensitivity-tested in
 
 ## Labelled assumptions (no direct source)
 - Mechanical separation scores: bulk fraction recovery, low precious
-  recovery, low GHG/cost — ordinal judgement; in practice mechanical
+  recovery, low GHG/cost — ordinal author-assigned judgement; in practice mechanical
   is pre-treatment before hydro/pyro, not a final precious route.
 - Component adjustments (battery pyro Li loss/hazard, display low
   metal value, storage/RAM high reuse value): qualitative, from
@@ -54,7 +54,7 @@ emission data (future work).
 
 ## Complete component-by-route scoring matrix
 
-Aggregation: $S=0.35R+0.25G+0.20C+0.20H$ where R=recovery/value retention, G=GHG benefit, C=low cost, H=low hazard (all 0-1, higher better). Scores are literature-anchored ordinal judgements (anchors above), not measured plant data.
+Aggregation: $S=0.35R+0.25G+0.20C+0.20H$ where R=recovery/value retention, G=GHG benefit, C=low cost, H=low hazard (all 0-1, higher better). Scores are literature-anchored ordinal author-assigned judgements (anchors above), not measured plant data.
 
 | Component | Route | R | G | C | H | S | Frac. first (scores ±0.10) | Frac. first (scores+weights) |
 |---|---|---|---|---|---|---|---|---|
@@ -83,27 +83,27 @@ Score uncertainty: 10,000 Monte Carlo draws, seed 42, each score perturbed indep
 
 ## Per-score justification (how each number was assigned)
 
-Scale convention (expert judgement): 0.90–0.95 excellent, 0.75–0.89 good,
+Scale convention (author-assigned judgement (no external experts participated)): 0.90–0.95 excellent, 0.75–0.89 good,
 0.55–0.74 moderate, 0.35–0.54 poor, ≤0.34 very poor, for that criterion.
 Where literature gives a quantitative range, the score is its midpoint
-or a stated point inside it; otherwise the score is an ordinal judgement
+or a stated point inside it; otherwise the score is an ordinal author-assigned judgement
 converting the literature's qualitative ordering, labelled as such.
 No score is measured plant data.
 
 ### Recovery / value retention (R)
 - PCB pyrometallurgy 0.92: midpoint of 85–98% base/precious recovery (Phogat et al. 2025).
 - PCB hydrometallurgy 0.90: inside 80–95% precious range (Phogat); Cu 93–99% leaching (Nan et al. 2024), discounted for multi-element recovery.
-- Battery/storage hydro 0.90/0.85, pyro 0.70/0.88: same anchors; battery pyro discounted for Li loss to slag (judgement); storage/RAM hydro discounted for small-board handling (judgement).
-- Whole-laptop hydro 0.80 / pyro 0.88: PCB anchors discounted because whole-device feed dilutes grade (judgement).
+- Battery/storage hydro 0.90/0.85, pyro 0.70/0.88: same anchors; battery pyro discounted for Li loss to slag (author-assigned author-assigned judgement); storage/RAM hydro discounted for small-board handling (author-assigned author-assigned judgement).
+- Whole-laptop hydro 0.80 / pyro 0.88: PCB anchors discounted because whole-device feed dilutes grade (author-assigned author-assigned judgement).
 - Mechanical 0.35–0.55: bulk fraction separation only, low precious-metal recovery; display 0.55 (glass/Al bulk), PCB 0.45, whole/storage 0.40, battery 0.35 (judgement, no direct source).
-- Reuse 0.60–0.95: fraction of function/value retained if unit passes testing (judgement): whole laptop 0.95, storage/RAM 0.90, display 0.85, battery 0.70 (degradation/safety discount), PCB 0.60 (parts harvest only).
+- Reuse 0.60–0.95: fraction of function/value retained if unit passes testing (author-assigned author-assigned judgement): whole laptop 0.95, storage/RAM 0.90, display 0.85, battery 0.70 (degradation/safety discount), PCB 0.60 (parts harvest only).
 
 ### GHG benefit (G, higher = lower emissions)
-- Reuse 0.80–0.90: anchored to ~31% GHG saving (Fraunhofer/Interzero, commissioned) and ~41% impact reduction baseline (André et al. 2019); whole laptop highest, PCB parts-harvest lowest.
+- Reuse 0.80–0.90: author-assigned mapping G = 0.5 + saving fraction (0.5 = neutral/no saving, 1.0 = 50% saving). ~31% GHG saving (Fraunhofer/Interzero, commissioned) -> G=0.81; ~41% impact reduction baseline (André et al. 2019) -> G=0.91. Component scores rounded within 0.80-0.90 (whole laptop 0.90, PCB parts-harvest 0.80, others 0.85). This is a stated convention, not a measured emission factor.
 - Hydrometallurgy 0.40–0.50: leaching GWP 11,395–12,459 kg CO2e/t WPCB (Nan et al.); ordering vs pyro reverses with electricity mix (Schwartz et al. 2024), hence mid score.
 - Pyrometallurgy 0.25–0.30: high emissions (CO2/dioxins/furans, slag) per Phogat et al.; battery lowest (0.25).
-- Mechanical 0.60–0.65: low-energy physical separation (judgement).
+- Mechanical 0.60–0.65: low-energy physical separation (author-assigned author-assigned judgement).
 
 ### Low cost (C) and low hazard (H)
-- Qualitative literature ordering mapped ordinally (judgement): pyro = high cost (0.35) and high hazard (0.20–0.30); hydro = moderate cost (0.40–0.50), wastewater hazard (0.35–0.40); mechanical = low cost (0.70–0.80), moderate-low hazard (0.40 battery — electrolyte/fire risk — to 0.80 whole); reuse = moderate testing/refurbishment cost (0.50–0.75), low hazard (0.90–0.95) except battery second life 0.60 (safety-gated).
+- Qualitative literature ordering mapped ordinally (author-assigned author-assigned judgement): pyro = high cost (0.35) and high hazard (0.20–0.30); hydro = moderate cost (0.40–0.50), wastewater hazard (0.35–0.40); mechanical = low cost (0.70–0.80), moderate-low hazard (0.40 battery — electrolyte/fire risk — to 0.80 whole); reuse = moderate testing/refurbishment cost (0.50–0.75), low hazard (0.90–0.95) except battery second life 0.60 (safety-gated).
 - These are not Rs/kg costs or emission factors; a recycler-specific costing could reorder C/H and is future work.
