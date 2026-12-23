@@ -13,7 +13,7 @@
 \IEEEauthorblockA{MIT Manipal, Manipal, India}}
 \maketitle
 \begin{abstract}
-India generated an estimated 1.40 million metric tonnes of e-waste in FY2024--25, of which 1.16 million tonnes were reported recycled under the extended producer responsibility (EPR) framework \cite{moefcc}. No public dataset of actual recycler payout values for individual end-of-life laptops in India was found, so claims of accurate machine-learned scrap valuation are difficult to defend. This paper presents a transparent framework for estimating the contained-metal value of laptop printed circuit boards (PCBs), with a multi-criteria recycling-route recommendation. Literature PCB composition ranges \cite{cui}, dated World Bank metal prices (November 2026), and a board-mass model anchored to manufacturer environmental reports are combined with low/base/high uncertainty intervals. For 992 laptops listed in India in 2025, median base-case contained value is Rs.~327 per laptop (mean Rs.~369, range Rs.~132--754), a gross upper bound at 100\% recovery excluding palladium, not a recycler payout. Gold contributes about 80\% of value. Board-mass and composition assumptions dominate uncertainty. A machine-learning surrogate approximates the transparent formula (Gradient Boosting MAE Rs.~0.3 versus Rs.~97.7 for a mean baseline); this measures surrogate fidelity, not real-world valuation accuracy. Under stated weights, reuse/refurbishment ranks first for the whole laptop and all components, with hydrometallurgy the final route for non-reusable PCBs and batteries.
+India generated an estimated 1.40 million metric tonnes of e-waste in FY2024--25, of which 1.16 million tonnes were reported recycled under the extended producer responsibility (EPR) framework \cite{moefcc}. No public dataset of actual recycler payout values for individual end-of-life laptops in India was found, so claims of accurate machine-learned scrap valuation are difficult to defend. This paper presents a transparent framework for estimating the contained-metal value of laptop printed circuit boards (PCBs), with a multi-criteria recycling-route recommendation. Literature PCB composition ranges \cite{cui}, dated World Bank metal prices (November 2026), and a board-mass model anchored to manufacturer environmental reports are combined with low/base/high scenarios. This is explicitly a scenario study: board-mass coefficients are judgement-based and no measured validation is claimed. For 992 laptops listed in India in 2025, median base-case contained value is Rs.~327 per laptop (mean Rs.~369, range Rs.~132--754), the estimated gross contained value of the included PCB metals, assuming 100\% recovery and excluding palladium---not a recycler payout and not a guaranteed upper bound on total laptop value, since some materials are excluded and mass/composition are estimated. Low/high cases combine selected extreme assumptions; they are not statistical confidence intervals and carry no probability of containing the true value. Gold contributes about 80\% of value. Board-mass and composition assumptions dominate uncertainty. A machine-learning surrogate approximates the transparent formula (Gradient Boosting MAE Rs.~0.3 versus Rs.~97.7 for a mean baseline); this measures surrogate fidelity, not real-world valuation accuracy. Under stated weights, reuse/refurbishment ranks first for the whole laptop and all components, with hydrometallurgy the final route for non-reusable PCBs and batteries.
 \end{abstract}
 \begin{IEEEkeywords}
 e-waste, contained-metal value, printed circuit boards, uncertainty analysis, machine-learning surrogate, multi-criteria decision analysis, India, EPR
@@ -55,7 +55,7 @@ For recovery, Phogat et al.\ review pyrometallurgical, hydrometallurgical and bi
 Reuse ranks above material recovery. Andr\'e et al.\ found second-hand laptop use extension reduced impacts by about 41\% in their baseline scenario, with reuse activities negligible \cite{andre}. Williams and Sasaki estimated reselling and upgrading saved far more life-cycle energy than recycling \cite{williams}. A 2025 Fraunhofer UMSICHT study with Interzero estimated refurbished laptops saved about 31\% greenhouse-gas emissions versus a conventional life cycle under its processing assumptions \cite{fraunhofer}. ML valuation from imaging or teardown requires ground truth; absent Indian payout data, our ML use is restricted to a surrogate role.
 
 \section{Data}
-The device dataset contains 992 laptops listed for sale in India in December 2025, scraped from Smartprix and released CC0 \cite{dataset}. Median price is Rs.~67,990. Categories: General 390, Gaming 258, Thin \& Light 207, Business 78, Convertible 59. CPU brands are preserved (Intel 701, AMD 230, Qualcomm 39, Apple 22). RAM type retains soldered/socketed distinction (DDR5 281, DDR4 271, LPDDR5X 168, LPDDR5 81, LPDDR4X 23, unknown 159). Storage is SSD in 925 and eMMC in 13; GPU dedicated in 292, integrated in 692, unknown in 8. These are new retail listings, not end-of-life units: condition, age, weight, battery capacity and casing are absent and are not fabricated.
+The device dataset contains 992 laptops listed for sale in India in December 2025, scraped from Smartprix \cite{dataset}. Licence note: the repository README and Kaggle mirror state CC0 for data and code, but the repository \texttt{LICENSE} file is MIT (checked 23 Dec. 2026, commit 79f2b96); we attribute the author and retain the notice to comply with both until clarified. Exact version used: 992-row cleaned CSV downloaded 23 Dec. 2026. Median price is Rs.~67,990. Categories: General 390, Gaming 258, Thin \& Light 207, Business 78, Convertible 59. CPU brands are preserved (Intel 701, AMD 230, Qualcomm 39, Apple 22). RAM type retains soldered/socketed distinction (DDR5 281, DDR4 271, LPDDR5X 168, LPDDR5 81, LPDDR4X 23, LPDDR4 7, DDR3 1, DDR4X 1, unknown 159 (total 992)). Storage is SSD in 925 and eMMC in 13; GPU dedicated in 292, integrated in 692, unknown in 8. These are new retail listings, not end-of-life units: condition, age, weight, battery capacity and casing are absent and are not fabricated.
 
 Metal prices are World Bank Pink Sheet values for November 2026 \cite{pinksheet}: Cu US\$13,109/t, Al 3,093, Sn 44,151, Ni 15,646, Zn 3,735, Pb 1,837, Au US\$3,821/troy oz, Ag 47.4/oz. Conversion uses 31.1035 g/oz and Rs.~92.31/US\$ \cite{fred}. Palladium is absent from the Pink Sheet and no free series was obtained, so Pd is excluded, understating value. Composition ranges from \cite{cui} are propagated as low (minimum), base (average) and high (maximum); Fe is excluded for lack of an included price.
 
@@ -75,13 +75,34 @@ For each laptop,
 \begin{equation}
 V=\sum_e m\,x_e\,p_e,
 \end{equation}
-over elements $e$, with board mass $m$, composition fraction $x_e$ and dated price $p_e$, at low/base/high mass and composition. Recovery is 100\%, so $V$ is a gross upper bound before recovery losses, grade discounts and collection/processing costs---not a recycler payout. No random noise is added. A partial battery value (Ni, Cu, Al only; category capacity scenario 50--85 Wh; material intensities after BatPaC \cite{batpac}) is computed separately and excluded from the headline total because chemistry per model is unknown. Display and casing values are excluded for lack of sourced composition.
+over elements $e$, with board mass $m$, composition fraction $x_e$ and dated price $p_e$, at low/base/high mass and composition. Recovery is 100\%, so $V$ is the estimated gross contained value of the included PCB metals, assuming 100\% recovery, before recovery losses, grade discounts and collection/processing costs---not a recycler payout, and not a guaranteed upper bound on total laptop value because excluded materials (Pd, Fe, display, casing, most of battery) and estimated mass/composition could move the true total either way. No random noise is added. A partial battery value (Ni, Cu, Al only; category capacity scenario 50--85 Wh; material intensities after BatPaC \cite{batpac}) is computed separately and excluded from the headline total because chemistry per model is unknown. Display and casing values are excluded for lack of sourced composition.
 
-\subsection{ML surrogate}
-ML models approximate base-case $V$ from specifications for fast what-if evaluation. High fidelity does not validate the value model. A grouped split by brand and model family (373 groups; 788 train, 204 test, zero overlap) avoids near-duplicate leakage; preprocessing is fit on training data only in a pipeline. Mean baseline, Linear Regression, Random Forest and Gradient Boosting are compared with the direct formula as oracle, using MAE, RMSE and $R^2$ against formula output, plus permutation importance.
+\subsection{ML surrogate (secondary check)}
+ML is not needed to evaluate the closed-form model, which is exact and inexpensive; we include a brief surrogate check only to show specifications can approximate the formula and to expose its assumption drivers. It adds no independent evidence about real scrap value. Grouped split by brand/model family (373 groups; 788 train, 204 test, zero overlap), preprocessing fit on training data only; settings in Section~\ref{sec:repro}.
 
 \subsection{Recycling recommendation}
-Routes (reuse/refurbishment, mechanical separation, hydrometallurgy, pyrometallurgy) are scored 0--1 per component on recovery/value retention, greenhouse-gas benefit, low cost and low hazard. Anchors come from \cite{phogat,nan,schwartz,andre,williams,fraunhofer}; mechanical and per-component scores are labelled ordinal assumptions, and mechanical separation is treated as pre-treatment, not a final precious-metal route. Base weights are recovery 0.35, GHG 0.25, cost 0.20, hazard 0.20. Each weight is swept over $\{0.1,\ldots,0.5\}$ with remaining weights renormalised proportionally. Reuse is gated on functional/battery-safety testing and data wiping. Without condition data, output is a category hierarchy, not per-unit triage.
+Routes (reuse/refurbishment, mechanical separation, hydrometallurgy, pyrometallurgy) are scored 0--1 per component on recovery/value retention, greenhouse-gas benefit, low cost and low hazard. Anchors come from \cite{phogat,nan,schwartz,andre,williams,fraunhofer}; mechanical and per-component scores are labelled ordinal assumptions, and mechanical separation is treated as pre-treatment, not a final precious-metal route. Base weights are recovery 0.35, GHG 0.25, cost 0.20, hazard 0.20. Each weight is swept over $\{0.1,\ldots,0.5\}$ with remaining weights renormalised proportionally. Aggregation is $S=0.35R+0.25G+0.20C+0.20H$ ($R$ recovery/value retention, $G$ GHG benefit, $C$ low cost, $H$ low hazard). Table~\ref{tab:scores} publishes the complete component-by-route matrix; rationale and anchors are in the repository documentation. Score uncertainty is tested by 10,000 Monte Carlo draws (seed 42) perturbing every score independently by Uniform($\pm0.10$), clipped to [0,1], and jointly with Dirichlet-perturbed weights. Reuse is gated on functional/battery-safety testing and data wiping. Without condition data, output is a category hierarchy, not per-unit triage.
+
+
+\begin{table}[!t]
+\caption{PCB composition used \cite{cui} (low/base/high)}
+\label{tab:comp}
+\centering\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Element & Low & Base & High\\
+\midrule
+Cu (wt\%) & 13.8 & 21.5 & 30.6\\
+Sn (wt\%) & 0.69 & 4.09 & 7.36\\
+Ni (wt\%) & 0.0024 & 0.85 & 1.65\\
+Zn (wt\%) & 0.04 & 1.34 & 2.6\\
+Pb (wt\%) & 0.39 & 2.77 & 6.70\\
+Au (ppm) & 130 & 191 & 238\\
+Ag (ppm) & 450 & 618 & 704\\
+Pd (ppm, excluded) & 27 & 124 & 220\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Results}
 \subsection{Value per kilogram and per laptop}
@@ -93,7 +114,7 @@ Contained value per kg PCB is Rs.~1,733 (low), Rs.~2,701 (base) and Rs.~3,512 (h
 \label{fig:metal}
 \end{figure}
 
-Modelled base board mass has mean 137 g, median 121 g (49--279 g). Base contained value has mean Rs.~369, median Rs.~327, 10th/90th percentiles Rs.~251/600, range Rs.~132--754 (Fig.~\ref{fig:dist}). Low-case mean/median are Rs.~142/127; high-case Rs.~767/681. Median base value is 0.54\% of median retail price: most used-laptop worth, where present, lies in reuse. Median value by category is Gaming Rs.~521, General 327, Thin \& Light 294, Business 278 and Convertible 251, reflecting the mass model. Partial battery value (mean Rs.~73) would raise the mean 19.8\% if included; it is reported separately.
+Modelled base board mass has mean 137 g, median 121 g (49--279 g). Base contained value has mean Rs.~369, median Rs.~327, 10th/90th percentiles Rs.~251/600, range Rs.~132--754 (Fig.~\ref{fig:dist}). Low-scenario mean/median are Rs.~142/127; high-scenario Rs.~767/681. These scenarios combine extreme mass and composition assumptions; they are not confidence intervals. The median of individual value-to-price ratios is 0.54\% (ratio of medians, Rs.~327/Rs.~67,990, is 0.48\%): most used-laptop worth, where present, lies in reuse. Median value by category is Gaming Rs.~521, General 327, Thin \& Light 294, Business 278 and Convertible 251, reflecting the mass model. Partial battery value (mean Rs.~73) would raise the mean 19.8\% if included; it is reported separately.
 
 \begin{figure}[!t]
 \centering\includegraphics[width=\columnwidth]{../../results/figures/fig2_value_distribution.png}
@@ -130,14 +151,9 @@ Direct formula (oracle) & 0.0 & 0.0 & 1.0000\\
 \end{tabular}
 \end{table}
 
-\begin{figure}[!t]
-\centering\includegraphics[width=\columnwidth]{../../results/figures/fig5_ml_surrogate_mae.png}
-\caption{ML surrogate MAE against the formula (not real scrap accuracy).}
-\label{fig:ml}
-\end{figure}
 
 \subsection{Route recommendation}
-Under base weights, reuse ranks first for whole laptop (0.887), storage/RAM (0.867), display (0.820), battery (0.697) and PCB (0.690) (Fig.~\ref{fig:routes}). For non-reusable PCBs, mechanical separation (0.630, pre-treatment) and hydrometallurgy (0.620, final route) score closely; pyrometallurgy scores 0.527. For non-reusable batteries, hydrometallurgy (0.600) is recommended. Reuse remains top for whole laptop, battery, display and storage/RAM in all weight scenarios; for PCB it flips to hydrometallurgy at recovery weight 0.5 and to mechanical at cost weight 0.4--0.5. The claim is a stable hierarchy under stated weights, not a uniquely optimal route. All categories share this hierarchy because condition data are absent.
+Under base weights, reuse ranks first for whole laptop (0.887), storage/RAM (0.867), display (0.820), battery (0.697) and PCB (0.690) (Fig.~\ref{fig:routes}). For non-reusable PCBs, mechanical separation (0.630, pre-treatment) and hydrometallurgy (0.620, final route) score closely; pyrometallurgy scores 0.527. For non-reusable batteries, hydrometallurgy (0.600) is recommended. Reuse remains top for whole laptop, battery, display and storage/RAM in all weight scenarios; for PCB it flips to hydrometallurgy at recovery weight 0.5 and to mechanical at cost weight 0.4--0.5. Under score perturbation ($\pm0.10$), reuse ranks first with probability 1.000 (whole laptop, display, storage/RAM), 0.992 (battery) and 0.888 (PCB; 0.785 when weights are also perturbed, hydrometallurgy 0.115, mechanical 0.098). The claim is a stable hierarchy under stated scores and weights, not a uniquely optimal route. All categories share this hierarchy because condition data are absent.
 
 \begin{figure}[!t]
 \centering\includegraphics[width=\columnwidth]{../../results/figures/fig6_recycling_route_scores.png}
@@ -162,15 +178,51 @@ Thin \& Light & 207 & 294 & 59,990\\
 \end{tabular}
 \end{table}
 
+
+\begin{table*}[!t]
+\caption{Complete component-by-route scoring matrix. $S=0.35R+0.25G+0.20C+0.20H$. Scores are literature-anchored ordinal judgements, not measured plant data. $P$(top): 10,000 draws perturbing scores $\pm0.10$ (seed 42).}
+\label{tab:scores}
+\centering\footnotesize
+\begin{tabular}{llrrrrrr}
+\toprule
+Component & Route & $R$ & $G$ & $C$ & $H$ & $S$ & $P$(top)\\
+\midrule
+Battery & Reuse & 0.70 & 0.85 & 0.60 & 0.60 & 0.697 & 0.992\\
+Battery & Hydro & 0.90 & 0.50 & 0.45 & 0.35 & 0.600 & 0.008\\
+Battery & Mech. & 0.35 & 0.60 & 0.70 & 0.40 & 0.492 & 0.000\\
+Battery & Pyro & 0.70 & 0.25 & 0.35 & 0.20 & 0.417 & 0.000\\
+Display & Reuse & 0.85 & 0.85 & 0.65 & 0.90 & 0.820 & 1.000\\
+Display & Mech. & 0.55 & 0.65 & 0.80 & 0.70 & 0.655 & 0.000\\
+Display & Hydro & 0.40 & 0.40 & 0.40 & 0.40 & 0.400 & 0.000\\
+Display & Pyro & 0.30 & 0.25 & 0.35 & 0.30 & 0.297 & 0.000\\
+PCB & Reuse & 0.60 & 0.80 & 0.50 & 0.90 & 0.690 & 0.888\\
+PCB & Mech. & 0.45 & 0.65 & 0.80 & 0.75 & 0.630 & 0.071\\
+PCB & Hydro & 0.90 & 0.50 & 0.50 & 0.40 & 0.620 & 0.040\\
+PCB & Pyro & 0.92 & 0.30 & 0.35 & 0.30 & 0.527 & 0.000\\
+Storage/RAM & Reuse & 0.90 & 0.85 & 0.75 & 0.95 & 0.867 & 1.000\\
+Storage/RAM & Mech. & 0.40 & 0.65 & 0.80 & 0.75 & 0.613 & 0.000\\
+Storage/RAM & Hydro & 0.85 & 0.50 & 0.50 & 0.40 & 0.603 & 0.000\\
+Storage/RAM & Pyro & 0.88 & 0.30 & 0.35 & 0.30 & 0.513 & 0.000\\
+Whole & Reuse & 0.95 & 0.90 & 0.70 & 0.95 & 0.887 & 1.000\\
+Whole & Mech. & 0.40 & 0.65 & 0.80 & 0.80 & 0.623 & 0.000\\
+Whole & Hydro & 0.80 & 0.45 & 0.45 & 0.40 & 0.562 & 0.000\\
+Whole & Pyro & 0.88 & 0.30 & 0.35 & 0.30 & 0.513 & 0.000\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Reproducibility}\label{sec:repro}
+Data versions: laptop CSV as above; World Bank Pink Sheet 2 Dec. 2026 (Nov. 2026 prices); FRED DEXINUS Rs.92.31/US\$ (18 Dec. 2026); CPCB via Parliament Q.525/Q.2571. Preprocessing (Module 02): CPU brands preserved; RAM/storage type recovered from raw file by exact model-prefix and price match, ambiguous matches left missing with flags; no weight/casing/battery/age fabricated; 0 duplicates. Composition: Table~\ref{tab:comp}. ML settings: numeric median imputation + standardisation, categorical most-frequent imputation + one-hot (unknown ignored), fit on train only; Random Forest 400 trees, Gradient Boosting default depth/learning rate, seed 42; grouping key is brand plus first four alphabetic model tokens with alphanumeric codes removed. Route-score Monte Carlo seed 42. Code and data: repository \texttt{research} (Modules 02--07); \texttt{pip install -r requirements.txt} then \texttt{python run\_all.py} regenerates processed data, tables and figures.
+
 \section{Discussion and Limitations}
 Median contained value of about Rs.~327 is far below retail price and formula-target study values. That gap is informative: contained value assumes full recovery, whereas recyclers apply recovery losses, grade discounts and collection, dismantling and processing costs, pricing boards by grade. Cui and Anderson cite sorted-board payouts of US\$0.3--20/kg by grade in 2017 \cite{cui}, against contained value here of Rs.~2,701/kg. Measuring this gap with dated Indian buy-back quotes is the most valuable next step. Gold dominance also means precious-metal recovery and diversion from informal processing have leverage disproportionate to mass. For EPR policy, contained-value estimates can inform but cannot alone set fees or recycler payments.
 
-Limitations are substantial. (1) No ground-truth payout data: values are upper-bound model estimates, unvalidated against realised prices. (2) Board mass is modelled from mostly 2013--2019 Apple reports with judgement factors; Indian 2025 Windows laptops may differ, and this assumption dominates. (3) Composition ranges aggregate mixed waste-PCB studies, not laptop assays. (4) Pd, Fe, display and casing are excluded; battery value is partial. (5) Listings are new devices; end-of-life age and condition are unobserved. (6) ML is a surrogate for our formula. (7) Route scores convert qualitative orderings using judgement weights and are not measured plant data; route ordering can reverse with electricity mix \cite{schwartz}. (8) CPCB figures are EPR-model estimates with a reporting-regime change; no national monetary total is extrapolated.
+Limitations are substantial. (1) No ground-truth payout data: values are scenario estimates, unvalidated against realised prices. (2) Board mass is modelled from mostly 2013--2019 Apple reports with judgement factors; Indian 2025 Windows laptops may differ, and this assumption dominates. (3) Composition ranges aggregate mixed waste-PCB studies, not laptop assays. (4) Pd, Fe, display and casing are excluded; battery value is partial. (5) Listings are new devices; end-of-life age and condition are unobserved. (6) ML is a surrogate for our formula. (7) Route scores convert qualitative orderings using judgement weights and are not measured plant data; route ordering can reverse with electricity mix \cite{schwartz}. (8) CPCB figures are EPR-model estimates with a reporting-regime change; no national monetary total is extrapolated.
 
-Validation requires: weighed boards from 20--30 real end-of-life laptops with specifications; dated recycler quotes by grade; a citable Pd price; and condition/age data for per-unit triage.
+Validation requires: weighed boards from 20--30 real end-of-life laptops with specifications; dated recycler quotes by grade evaluated separately from contained value (predicted vs.\ measured board mass, and quote vs.\ contained value, reported as distinct comparisons); a citable Pd price; and condition/age data for per-unit triage.
 
 \section{Conclusion}
-A transparent framework estimates median laptop PCB contained-metal value in India at about Rs.~327 (mean Rs.~369; low/high means Rs.~142/767), as a gross upper bound at November 2026 prices excluding palladium. Gold contributes about 80\%. Board-mass and composition assumptions dominate uncertainty. ML is a faithful surrogate for the formula and nothing more. Reuse ranks first under stated weights, with hydrometallurgy final for non-reusable PCBs and batteries and mechanical separation as pre-treatment. Future work prioritises real board weighing, recycler buy-back quotes, palladium pricing, condition data, and extension to other EPR categories.
+A transparent framework estimates median laptop PCB contained-metal value in India at about Rs.~327 (mean Rs.~369; low/high means Rs.~142/767), as the estimated gross contained value of the included PCB metals, assuming 100\% recovery, at November 2026 prices excluding palladium. Gold contributes about 80\%. Board-mass and composition assumptions dominate uncertainty. ML is a faithful surrogate for the formula and nothing more. Reuse ranks first under stated weights, with hydrometallurgy final for non-reusable PCBs and batteries and mechanical separation as pre-treatment. Future work prioritises real board weighing, recycler buy-back quotes, palladium pricing, condition data, and extension to other EPR categories.
 
 \section*{Acknowledgment}
 The authors thank MIT Manipal for institutional support.
@@ -191,7 +243,7 @@ The authors thank MIT Manipal for institutional support.
 \bibitem{fraunhofer} Fraunhofer UMSICHT, ``Reuse of IT equipment,'' press release on greenhouse-gas savings through reuse of selected ICT devices (study with Interzero), 2025. \url{https://www.umsicht.fraunhofer.de/en/press-media/press-releases/2025/reuse-of-it-equipment.html}
 \bibitem{pinksheet} World Bank, \textit{Commodity Price Data (The Pink Sheet)}, Dec. 2, 2026. \url{https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf}
 \bibitem{fred} Board of Governors of the Federal Reserve System, ``Indian Rupees to U.S. Dollar Spot Exchange Rate (DEXINUS),'' FRED, Federal Reserve Bank of St. Louis. \url{https://fred.stlouisfed.org/series/DEXINUS}
-\bibitem{dataset} A. Choudhary, ``Laptops Cleaned Dataset (India, 2025),'' CC0, scraped from Smartprix. \url{https://www.abhinavflac.dev/projects/laptops-specs-india}; \url{https://github.com/abhinavflac/laptops-specs-dataset}
+\bibitem{dataset} A. Choudhary, ``Laptops Cleaned Dataset (India, 2025),'' scraped from Smartprix; README/Kaggle state CC0, repository LICENSE file MIT, commit 79f2b96, accessed 23 Dec. 2026. \url{https://www.abhinavflac.dev/projects/laptops-specs-india}; \url{https://github.com/abhinavflac/laptops-specs-dataset}
 \bibitem{batpac} K. W. Knehr, J. J. Kubal, P. A. Nelson, and S. Ahmed, \textit{Battery Performance and Cost Modeling for Electric-Drive Vehicles: A Manual for BatPaC v5.0}, Argonne National Laboratory, ANL/CSE-22/1, Jul. 2022.
 \end{thebibliography}
 \end{document}

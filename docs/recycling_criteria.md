@@ -50,3 +50,33 @@ Report top route WITH its weight-stability share. If ranking flips
 under plausible weights, say so — do not claim a uniquely "optimal"
 route. Real optimisation needs recycler-specific recovery, cost and
 emission data (future work).
+
+
+## Complete component-by-route scoring matrix
+
+Aggregation: $S=0.35R+0.25G+0.20C+0.20H$ where R=recovery/value retention, G=GHG benefit, C=low cost, H=low hazard (all 0-1, higher better). Scores are literature-anchored ordinal judgements (anchors above), not measured plant data.
+
+| Component | Route | R | G | C | H | S | P(top, scores ±0.10) | P(top, scores+weights) |
+|---|---|---|---|---|---|---|---|---|
+| battery | reuse_refurbish | 0.70 | 0.85 | 0.60 | 0.60 | 0.697 | 0.992 | 0.965 |
+| battery | hydrometallurgy | 0.90 | 0.50 | 0.45 | 0.35 | 0.600 | 0.008 | 0.035 |
+| battery | mechanical | 0.35 | 0.60 | 0.70 | 0.40 | 0.492 | 0.000 | 0.000 |
+| battery | pyrometallurgy | 0.70 | 0.25 | 0.35 | 0.20 | 0.417 | 0.000 | 0.000 |
+| display | reuse_refurbish | 0.85 | 0.85 | 0.65 | 0.90 | 0.820 | 1.000 | 1.000 |
+| display | mechanical | 0.55 | 0.65 | 0.80 | 0.70 | 0.655 | 0.000 | 0.001 |
+| display | hydrometallurgy | 0.40 | 0.40 | 0.40 | 0.40 | 0.400 | 0.000 | 0.000 |
+| display | pyrometallurgy | 0.30 | 0.25 | 0.35 | 0.30 | 0.297 | 0.000 | 0.000 |
+| pcb | reuse_refurbish | 0.60 | 0.80 | 0.50 | 0.90 | 0.690 | 0.888 | 0.785 |
+| pcb | mechanical | 0.45 | 0.65 | 0.80 | 0.75 | 0.630 | 0.071 | 0.098 |
+| pcb | hydrometallurgy | 0.90 | 0.50 | 0.50 | 0.40 | 0.620 | 0.040 | 0.115 |
+| pcb | pyrometallurgy | 0.92 | 0.30 | 0.35 | 0.30 | 0.527 | 0.000 | 0.003 |
+| storage_ram | reuse_refurbish | 0.90 | 0.85 | 0.75 | 0.95 | 0.867 | 1.000 | 1.000 |
+| storage_ram | mechanical | 0.40 | 0.65 | 0.80 | 0.75 | 0.613 | 0.000 | 0.000 |
+| storage_ram | hydrometallurgy | 0.85 | 0.50 | 0.50 | 0.40 | 0.603 | 0.000 | 0.000 |
+| storage_ram | pyrometallurgy | 0.88 | 0.30 | 0.35 | 0.30 | 0.513 | 0.000 | 0.000 |
+| whole_laptop | reuse_refurbish | 0.95 | 0.90 | 0.70 | 0.95 | 0.887 | 1.000 | 1.000 |
+| whole_laptop | mechanical | 0.40 | 0.65 | 0.80 | 0.80 | 0.623 | 0.000 | 0.000 |
+| whole_laptop | hydrometallurgy | 0.80 | 0.45 | 0.45 | 0.40 | 0.562 | 0.000 | 0.000 |
+| whole_laptop | pyrometallurgy | 0.88 | 0.30 | 0.35 | 0.30 | 0.513 | 0.000 | 0.000 |
+
+Score-uncertainty: 10,000 Monte Carlo draws, seed 42, each score perturbed independently Uniform(-0.10,+0.10) clipped [0,1]; combined case also draws weights Dirichlet(base×50). Reuse P(top)=1.000 whole laptop/display/storage-RAM, 0.992 battery, 0.888 PCB (0.785 combined). Full output: `results/tables/module6_score_uncertainty.csv`.

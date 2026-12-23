@@ -15,8 +15,16 @@ composition (literature) × dated metal prices, with uncertainty.
 - Content: laptops sold in India as of Dec 2025, scraped from Smartprix;
   brand/model/category/price (INR)/rating, CPU brand/family/series/model/
   cores, RAM, storage, display size+resolution, GPU, OS, warranty.
-- Licence: dataset labelled **CC0** (README badge/Kaggle). Repo code
-  LICENSE file is MIT. Cite dataset + CC0; keep attribution anyway.
+- Licence (checked 23 Dec 2026, repo commit
+  79f2b96d4382598eb31f230e278b01a18b117176, created 15 Jan 2026):
+  README badge and License section state **CC0 (Public Domain)** for
+  "the data and code"; Kaggle mirror also labelled CC0. However the
+  repo root `LICENSE` file is the **MIT License**, which GitHub
+  detects and displays. These conflict. Exact version used here is
+  the 992-row cleaned CSV as downloaded 23 Dec 2026 from that repo.
+  To comply with both, we attribute the author, retain this notice,
+  and do not claim the dataset as our own; anyone redistributing
+  should include the MIT notice until the author clarifies.
 - Verified locally: cleaned 992×27, raw 1011×11.
 - Limitation: retail listings of new laptops, not end-of-life units;
   no weight, battery Wh, casing material, condition, or age — these

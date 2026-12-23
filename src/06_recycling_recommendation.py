@@ -12,6 +12,7 @@ Components: whole laptop, PCB, battery, display, storage/RAM.
 Applicability: reuse only where functional reuse is plausible.
 """
 import itertools
+import numpy as np
 import pandas as pd
 
 # score = (recovery/value retention, GHG benefit, low cost, low hazard)
@@ -105,3 +106,36 @@ summary.to_csv("results/tables/module6_category_recommendations.csv", index=Fals
 print("\n", summary.to_string(index=False))
 print("\nNOTE: scores are literature-anchored decision aids, not measured "
       "plant performance; reuse gated on functional/safety testing.")
+
+# --- Score-uncertainty sensitivity (reviewer request) ---
+# Perturb every criterion score independently, Uniform(-0.10,+0.10),
+# clipped to [0,1], base weights fixed; 10,000 draws, seed 42.
+# Also combined: scores perturbed AND weights drawn Dirichlet centred
+# on base weights (concentration 50). Reports P(route ranks first).
+rng = np.random.default_rng(42)
+N = 10_000
+comps = list(CRITERIA); routes = list(next(iter(CRITERIA.values())))
+S = np.array([[CRITERIA[c][r][:4] for r in routes] for c in comps], float)
+w_base = np.array([BASE_W[k] for k in ["recovery","ghg","cost","hazard"]])
+def top_probs(score_draws, weight_draws):
+    # score_draws: (N,comp,route,crit); weight_draws:(N,crit)
+    tot = np.einsum("ncrc,nc->ncr", score_draws, weight_draws) if False else np.einsum("nijc,nc->nij", score_draws, weight_draws)
+    top = tot.argmax(axis=2)
+    return np.array([[(top[:,i]==j).mean() for j in range(len(routes))] for i in range(len(comps))]), tot
+pert = np.clip(S[None]+rng.uniform(-0.10,0.10,(N,*S.shape)),0,1)
+p_score, tot = top_probs(pert, np.tile(w_base,(N,1)))
+w_dir = rng.dirichlet(w_base*50, size=N)
+p_both, _ = top_probs(pert, w_dir)
+rows=[]
+for i,c in enumerate(comps):
+    for j,r in enumerate(routes):
+        rows.append({"component":c,"route":r,
+          "base_weighted_score":round(float(S[i,j]@w_base),3),
+          "p_top_score_perturb_pm0.10":round(float(p_score[i,j]),3),
+          "p_top_score_and_weight_perturb":round(float(p_both[i,j]),3),
+          "mean_score_perturbed":round(float(tot[:,i,j].mean()),3),
+          "sd_score_perturbed":round(float(tot[:,i,j].std()),3)})
+unc=pd.DataFrame(rows)
+unc.to_csv("results/tables/module6_score_uncertainty.csv",index=False)
+print("\nScore-uncertainty sensitivity (10,000 draws, seed 42, scores +/-0.10):")
+print(unc.to_string(index=False))

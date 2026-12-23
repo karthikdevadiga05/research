@@ -10,7 +10,7 @@ transparent, literature-sourced coefficients, uncertainty analysis,
 reproducible metrics.
 
 ## Plan
-1. Data: India laptop specs 2025 (CC0) + CPCB e-waste stats + metal prices
+1. Data: India laptop specs 2025 (README states CC0 for data/code; repo LICENSE file is MIT — see docs/DATA_SOURCES.md) + CPCB e-waste stats + metal prices
 2. Composition model: published PCB/component material fractions (ranges)
 3. Value model: composition x dated metal prices, sensitivity analysis
 4. ML: predict value estimate from specs, compare vs formula baseline,
@@ -21,3 +21,10 @@ reproducible metrics.
 
 ## Structure
 data/raw, data/processed, src, notebooks, results, paper, docs
+
+## Run locally
+```bash
+pip install -r requirements.txt
+python run_all.py   # runs src/02..07 in order
+```
+Outputs: `data/processed/*.csv`, `results/tables/*.csv`, `results/figures/*.png`. Raw data are committed under `data/raw/`; no downloads or API keys needed. Seeds fixed at 42 where randomness is used.
