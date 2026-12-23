@@ -1,0 +1,6 @@
+model,MAE_INR,RMSE_INR,R2,note
+MeanBaseline,97.7,115.6,-0.0648,"surrogate approx. of Module-4 formula, NOT real scrap accuracy"
+LinearRegression,5.6,8.1,0.9948,"surrogate approx. of Module-4 formula, NOT real scrap accuracy"
+RandomForest,0.6,3.0,0.9993,"surrogate approx. of Module-4 formula, NOT real scrap accuracy"
+GradientBoosting,0.3,0.6,1.0,"surrogate approx. of Module-4 formula, NOT real scrap accuracy"
+DirectFormulaOracle,0.0,0.0,1.0,target IS this formula; ML can only approach it

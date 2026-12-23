@@ -1,0 +1,6 @@
+device_category,n,median_pcb_value_inr,median_price_inr,recommended_first_route,pcb_final_route_if_not_reused,pcb_pretreatment,battery_route_if_not_reused
+Business,78,278.0,63494.5,reuse_refurbish,hydrometallurgy,"mechanical (pre-treatment, not final precious recovery)",hydrometallurgy
+Convertible,59,251.0,107900.0,reuse_refurbish,hydrometallurgy,"mechanical (pre-treatment, not final precious recovery)",hydrometallurgy
+Gaming,258,521.0,90094.5,reuse_refurbish,hydrometallurgy,"mechanical (pre-treatment, not final precious recovery)",hydrometallurgy
+General,390,327.0,51945.0,reuse_refurbish,hydrometallurgy,"mechanical (pre-treatment, not final precious recovery)",hydrometallurgy
+Thin & Light,207,294.0,59990.0,reuse_refurbish,hydrometallurgy,"mechanical (pre-treatment, not final precious recovery)",hydrometallurgy
