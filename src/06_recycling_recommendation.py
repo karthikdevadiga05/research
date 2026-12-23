@@ -50,6 +50,20 @@ CRITERIA = {
         "pyrometallurgy":  [0.88, 0.30, 0.35, 0.30, True],
         "mechanical":      [0.40, 0.65, 0.80, 0.75, True]},
 }
+# Per-score justification (full table: docs/recycling_criteria.md):
+# Recovery R: pyro PCB 0.92 ~ midpoint of 85-98% literature range;
+# hydro PCB 0.90 within 80-95% (Cu 93-99% in Nan et al.); mechanical
+# 0.40-0.55 = bulk separation, low precious recovery (judgement);
+# reuse 0.60-0.95 = value retained if functional (judgement by
+# component: whole/storage high, PCB parts-harvest lower, battery
+# second-life discounted for degradation/safety).
+# GHG G: reuse 0.80-0.90 from 31-41% saving studies; hydro 0.40-0.50
+# mid (leaching GWP quantified, electricity-mix dependent); pyro
+# 0.25-0.30 low (high emissions); mechanical 0.60-0.65 (judgement).
+# Cost C / Hazard H: qualitative literature ordering (pyro high cost/
+# emissions, hydro moderate cost + wastewater hazard, mechanical low
+# cost/hazard, reuse low hazard except battery 0.60) mapped to 0-1
+# ordinal judgement scores -- not measured Rs/kg or emission factors.
 BASE_W = {"recovery": 0.35, "ghg": 0.25, "cost": 0.20, "hazard": 0.20}
 
 def rank(weights):
@@ -110,8 +124,18 @@ print("\nNOTE: scores are literature-anchored decision aids, not measured "
 # --- Score-uncertainty sensitivity (reviewer request) ---
 # Perturb every criterion score independently, Uniform(-0.10,+0.10),
 # clipped to [0,1], base weights fixed; 10,000 draws, seed 42.
-# Also combined: scores perturbed AND weights drawn Dirichlet centred
-# on base weights (concentration 50). Reports P(route ranks first).
+# Combined case: scores perturbed AND weights drawn per draw from
+# Dirichlet(alpha), alpha = base_weight * concentration, with
+# concentration = 50, i.e. alpha = (17.5, 12.5, 10.0, 10.0) for
+# (recovery, GHG, cost, hazard); mean of Dirichlet = base weights,
+# each draw renormalised by construction (weights sum to 1).
+# Reported quantity: fraction of simulated scenarios in which the
+# route ranks first, conditional on these assumed scores/weights --
+# NOT a probability of real-world superiority.
+# Tie handling: exact ties for the maximum share the win fractionally
+# (each tied route credited 1/k); with continuous perturbations exact
+# ties have probability ~0, so this does not change reported values.
+DIRICHLET_CONCENTRATION = 50
 rng = np.random.default_rng(42)
 N = 10_000
 comps = list(CRITERIA); routes = list(next(iter(CRITERIA.values())))
@@ -119,20 +143,22 @@ S = np.array([[CRITERIA[c][r][:4] for r in routes] for c in comps], float)
 w_base = np.array([BASE_W[k] for k in ["recovery","ghg","cost","hazard"]])
 def top_probs(score_draws, weight_draws):
     # score_draws: (N,comp,route,crit); weight_draws:(N,crit)
-    tot = np.einsum("ncrc,nc->ncr", score_draws, weight_draws) if False else np.einsum("nijc,nc->nij", score_draws, weight_draws)
-    top = tot.argmax(axis=2)
-    return np.array([[(top[:,i]==j).mean() for j in range(len(routes))] for i in range(len(comps))]), tot
+    tot = np.einsum("nijc,nc->nij", score_draws, weight_draws)
+    is_max = tot == tot.max(axis=2, keepdims=True)
+    win_share = is_max / is_max.sum(axis=2, keepdims=True)  # ties split 1/k
+    return win_share.mean(axis=0), tot
 pert = np.clip(S[None]+rng.uniform(-0.10,0.10,(N,*S.shape)),0,1)
 p_score, tot = top_probs(pert, np.tile(w_base,(N,1)))
-w_dir = rng.dirichlet(w_base*50, size=N)
+alpha = w_base * DIRICHLET_CONCENTRATION  # (17.5, 12.5, 10, 10)
+w_dir = rng.dirichlet(alpha, size=N)
 p_both, _ = top_probs(pert, w_dir)
 rows=[]
 for i,c in enumerate(comps):
     for j,r in enumerate(routes):
         rows.append({"component":c,"route":r,
           "base_weighted_score":round(float(S[i,j]@w_base),3),
-          "p_top_score_perturb_pm0.10":round(float(p_score[i,j]),3),
-          "p_top_score_and_weight_perturb":round(float(p_both[i,j]),3),
+          "frac_first_score_perturb_pm0.10":round(float(p_score[i,j]),3),
+          "frac_first_score_and_weight_perturb":round(float(p_both[i,j]),3),
           "mean_score_perturbed":round(float(tot[:,i,j].mean()),3),
           "sd_score_perturbed":round(float(tot[:,i,j].std()),3)})
 unc=pd.DataFrame(rows)

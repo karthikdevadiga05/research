@@ -1,4 +1,4 @@
-component,route,base_weighted_score,p_top_score_perturb_pm0.10,p_top_score_and_weight_perturb,mean_score_perturbed,sd_score_perturbed
+component,route,base_weighted_score,frac_first_score_perturb_pm0.10,frac_first_score_and_weight_perturb,mean_score_perturbed,sd_score_perturbed
 whole_laptop,reuse_refurbish,0.887,1.0,1.0,0.884,0.027
 whole_laptop,hydrometallurgy,0.562,0.0,0.0,0.563,0.029
 whole_laptop,pyrometallurgy,0.513,0.0,0.0,0.513,0.03
